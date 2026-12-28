@@ -11,7 +11,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import type { ISODateString } from "@astryxdesign/core/utils";
 
-import { api, uploadApi } from "@/lib/api";
+import { api, MAX_UPLOAD_CLIENT_BYTES, uploadApi } from "@/lib/api";
 import type { Stage, TripMember } from "@/lib/types";
 
 interface DocumentFormSheetProps {
@@ -133,7 +133,7 @@ export function DocumentFormSheet({ tripId, members, onClose, onSaved }: Documen
           value={file}
           onChange={(files) => setFile(files instanceof File ? files : null)}
           accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"
-          maxSize={15 * 1024 * 1024}
+          maxSize={MAX_UPLOAD_CLIENT_BYTES}
           placeholder="Scegli file"
         />
 

@@ -4,7 +4,7 @@ import { Elysia, t } from "elysia";
 import { auth } from "./auth";
 import { db } from "./db";
 import { documents, invitations, stages, tripMembers, trips, user } from "./schema";
-import { isAllowedUpload, MAX_UPLOAD_BYTES, saveUpload } from "./storage";
+import { isAllowedUpload, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, saveUpload } from "./storage";
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
@@ -156,11 +156,11 @@ export const api = new Elysia({ prefix: "/api" })
     const me = await currentUser(request);
     if (!me) return fail(401, "Non autenticato");
     const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (contentLength > MAX_UPLOAD_BYTES) return fail(413, "File troppo grande (max 15 MB)");
+    if (contentLength > MAX_UPLOAD_BYTES) return fail(413, `File troppo grande (max ${MAX_UPLOAD_MB} MB)`);
     const formData = await request.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) return fail(400, "Nessun file ricevuto");
-    if (file.size > MAX_UPLOAD_BYTES) return fail(413, "File troppo grande (max 15 MB)");
+    if (file.size > MAX_UPLOAD_BYTES) return fail(413, `File troppo grande (max ${MAX_UPLOAD_MB} MB)`);
     if (!isAllowedUpload(file)) return fail(415, "Tipo di file non consentito");
     return await saveUpload(file);
   })

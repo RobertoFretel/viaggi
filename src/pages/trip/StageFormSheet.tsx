@@ -6,7 +6,7 @@ import { Stack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 
-import { api, uploadApi } from "@/lib/api";
+import { api, MAX_UPLOAD_CLIENT_BYTES, uploadApi } from "@/lib/api";
 import type { ISODateString } from "@astryxdesign/core/utils";
 import type { Stage } from "@/lib/types";
 import { DateInput } from "@astryxdesign/core/DateInput";
@@ -156,7 +156,7 @@ export function StageFormSheet({ tripId, stage, defaultDate, onClose, onSaved }:
           value={coverFile}
           onChange={(files) => void pickCover(files instanceof File ? files : null)}
           accept="image/*"
-          maxSize={15 * 1024 * 1024}
+          maxSize={MAX_UPLOAD_CLIENT_BYTES}
           placeholder="Carica una foto di copertina"
         />
         {imageUrl ? (

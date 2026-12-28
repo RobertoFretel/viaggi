@@ -5,10 +5,15 @@ import { username } from "better-auth/plugins";
 import { db, schema } from "./db";
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const devSecret = "viaggi-local-dev-secret-change-me";
+
+if (!process.env.BETTER_AUTH_SECRET && process.env.NODE_ENV === "production") {
+  throw new Error("BETTER_AUTH_SECRET è obbligatorio in produzione: imposta una stringa casionale lunga");
+}
 
 export const auth = betterAuth({
   baseURL,
-  secret: process.env.BETTER_AUTH_SECRET ?? "viaggi-local-dev-secret-change-me",
+  secret: process.env.BETTER_AUTH_SECRET ?? devSecret,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

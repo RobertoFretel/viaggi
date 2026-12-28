@@ -8,6 +8,9 @@ export class ApiError extends Error {
   }
 }
 
+export const MAX_UPLOAD_MB = Number(process.env.BUN_PUBLIC_MAX_UPLOAD_MB ?? 15);
+export const MAX_UPLOAD_CLIENT_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+
 async function parseError(response: Response): Promise<string> {
   try {
     const data = (await response.json()) as { error?: string };

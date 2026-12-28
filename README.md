@@ -56,15 +56,45 @@ Script utili:
 
 ### Variabili d'ambiente
 
-| Variabile            | Default                    | Descrizione                                  |
-| -------------------- | -------------------------- | -------------------------------------------- |
-| `PORT`               | `3000`                     | Porta del server                             |
-| `DB_PATH`            | `data/app.sqlite`          | Percorso del database SQLite                 |
-| `UPLOADS_DIR`        | `uploads`                  | Cartella dei file caricati                   |
-| `BETTER_AUTH_URL`    | `http://localhost:3000`    | Base URL usata da better-auth                |
-| `BETTER_AUTH_SECRET` | (dev)                      | Secret delle sessioni — definirlo in prod   |
+Bun carica automaticamente i file `.env`, `.env.local` e `.env.production` dalla radice del progetto (esclusi dal repository). Tutte le variabili hanno default pensati per lo sviluppo locale.
 
-Database e cartella upload si auto-inizializzano all'avvio; i dati di sviluppo (`data/`, `uploads/`) sono esclusi dal repository tramite `.gitignore`.
+| Variabile                   | Default                  | Descrizione                                                                 |
+| --------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| `HOST`                      | `0.0.0.0`                | Indirizzo di bind del server (usa `127.0.0.1` dietro un reverse proxy)        |
+| `PORT`                      | `3000`                   | Porta del server                                                            |
+| `DB_PATH`                   | `data/app.sqlite`        | Percorso del database SQLite (cartella creata automaticamente)               |
+| `UPLOADS_DIR`               | `uploads`                | Cartella dei file caricati (creata automaticamente)                          |
+| `MAX_UPLOAD_MB`             | `15`                     | Dimensione massima di un upload, lato server                                |
+| `BUN_PUBLIC_MAX_UPLOAD_MB`  | `15`                     | Stesso limite lato client: va impostato **in build** per allineare i `FileInput` |
+| `BETTER_AUTH_URL`           | `http://localhost:3000`  | Base URL pubblica dell'app (dominio in produzione)                           |
+| `BETTER_AUTH_SECRET`        | _(solo dev)_             | Secret delle sessioni better-auth — **obbligatorio in produzione**           |
+
+Esempio di `.env` per un deployment:
+
+```env
+HOST=127.0.0.1
+PORT=3000
+DB_PATH=/var/lib/viaggi/app.sqlite
+UPLOADS_DIR=/var/lib/viaggi/uploads
+MAX_UPLOAD_MB=25
+BUN_PUBLIC_MAX_UPLOAD_MB=25
+BETTER_AUTH_URL=https://viaggi.esempio.it
+BETTER_AUTH_SECRET=<stringa casuale lunga, es. openssl rand -hex 32>
+```
+
+Note per il deployment:
+
+- Con `NODE_ENV=production` il server **rifiuta di partire** se `BETTER_AUTH_SECRET` non è impostato.
+- `BETTER_AUTH_URL` deve corrispondere al dominio pubblico: da lì better-auth deduce `trustedOrigins` e il flag `Secure`/`SameSite` dei cookie di sessione. Serviti dietro HTTPS.
+- `data/` e `uploads/` contengono i dati viventi: monta volumi persistenti o punta `DB_PATH`/`UPLOADS_DIR` su percorsi persistenti.
+- Il limite client (`BUN_PUBLIC_MAX_UPLOAD_MB`) viene inlineato dalla build: se cambi `MAX_UPLOAD_MB` sul server, rigenera la build con lo stesso valore per mantenere coerenti i controlli dei `FileInput`.
+
+Build e avvio di produzione:
+
+```bash
+bun run build                 # include le env con prefisso BUN_PUBLIC_*
+NODE_ENV=production bun run start
+```
 
 ## Struttura del progetto
 

@@ -3,7 +3,8 @@ import { mkdirSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 
 export const UPLOADS_DIR = resolve(process.env.UPLOADS_DIR ?? "uploads");
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+export const MAX_UPLOAD_MB = Number(process.env.MAX_UPLOAD_MB ?? 15);
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 export const ALLOWED_MIME_TYPES: ReadonlySet<string> = new Set([
   "image/jpeg",

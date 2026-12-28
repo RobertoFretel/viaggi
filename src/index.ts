@@ -10,9 +10,12 @@ const isDevelopment =
   process.execArgv.some((flag) => flag === "--hot" || flag === "--watch");
 
 const port = Number(process.env.PORT ?? 3000);
+const hostname = process.env.HOST ?? "0.0.0.0";
 
 if (isDevelopment) {
   const server = serve({
+    port,
+    hostname,
     routes: {
       "/api/*": (request: Request) => api.fetch(request),
       "/uploads/*": (request: Request) => serveUpload(new URL(request.url).pathname),
@@ -28,6 +31,7 @@ if (isDevelopment) {
 } else {
   const server = serve({
     port,
+    hostname,
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname.startsWith("/api/")) return api.fetch(request);
